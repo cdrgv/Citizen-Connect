@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Citizen Connect AP — Admin Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&family=Noto+Sans+Telugu:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0f1e;--surface:#111827;--surface2:#1a2236;--border:#1e2d4a;--accent:#00d4ff;--accent2:#7c3aed;--accent3:#10b981;--text:#e2e8f0;--muted:#64748b;--danger:#ef4444;--warning:#f59e0b;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;}
+/* SIDEBAR */
+.sidebar{width:260px;min-height:100vh;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;z-index:50;transition:transform 0.3s;}
+.sidebar-logo{padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+.logo-icon{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.logo-text{font-weight:800;font-size:1rem;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.sidebar-admin{padding:1rem 1.5rem;border-bottom:1px solid var(--border);}
+.admin-name{font-weight:700;font-size:.95rem;}
+.admin-role{font-size:.75rem;color:var(--muted);margin-top:2px;}
+.admin-dept{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:50px;font-size:.72rem;font-weight:700;background:rgba(0,212,255,.1);color:var(--accent);border:1px solid rgba(0,212,255,.3);}
+.nav-section{padding:.75rem 1.5rem .5rem;font-size:.7rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 1.5rem;margin:2px 0;cursor:pointer;transition:all 0.2s;border-radius:0;color:var(--muted);font-size:.9rem;font-weight:500;position:relative;}
+.nav-item:hover{background:rgba(0,212,255,.06);color:var(--text);}
+.nav-item.active{background:rgba(0,212,255,.1);color:var(--accent);}
+.nav-item.active::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent);}
+.nav-item .icon{font-size:1.1rem;width:22px;text-align:center;}
+.nav-badge{margin-left:auto;background:var(--danger);color:#fff;border-radius:50px;padding:2px 7px;font-size:.7rem;font-weight:700;}
+.sidebar-bottom{margin-top:auto;padding:1rem 1.5rem;border-top:1px solid var(--border);}
+/* MAIN */
+.main{margin-left:260px;flex:1;display:flex;flex-direction:column;min-height:100vh;}
+.topbar{position:sticky;top:0;z-index:40;background:rgba(10,15,30,.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 2rem;height:60px;display:flex;align-items:center;justify-content:space-between;gap:1rem;}
+.topbar-title{font-weight:800;font-size:1.1rem;}
+.topbar-right{display:flex;align-items:center;gap:.75rem;}
+.content{padding:2rem;flex:1;}
+/* CARDS / GRIDS */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin-bottom:2rem;}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.25rem;position:relative;overflow:hidden;}
+.stat-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;}
+.stat-card.c0::after{background:var(--accent);}    .stat-card.c1::after{background:var(--warning);}
+.stat-card.c2::after{background:var(--accent2);}   .stat-card.c3::after{background:var(--accent3);}
+.stat-card.c4::after{background:var(--danger);}    .stat-card.c5::after{background:#a78bfa;}
+.stat-num{font-size:2rem;font-weight:800;font-family:'Space Mono',monospace;margin-bottom:4px;}
+.c0 .stat-num{color:var(--accent);}  .c1 .stat-num{color:var(--warning);}
+.c2 .stat-num{color:var(--accent2);} .c3 .stat-num{color:var(--accent3);}
+.c4 .stat-num{color:var(--danger);}  .c5 .stat-num{color:#a78bfa;}
+.stat-lbl{color:var(--muted);font-size:.82rem;}
+/* TABLE */
+.table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+.table-header{padding:1rem 1.5rem;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:.75rem;}
+.table-header h3{font-size:1rem;font-weight:700;}
+.filters{display:flex;gap:.75rem;flex-wrap:wrap;align-items:center;}
+select.sm,input.sm{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:7px 12px;border-radius:8px;font-size:.82rem;outline:none;font-family:'Sora',sans-serif;}
+select.sm:focus,input.sm:focus{border-color:var(--accent);}
+table{width:100%;border-collapse:collapse;}
+th{background:var(--surface2);padding:11px 16px;text-align:left;font-size:.75rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--border);white-space:nowrap;}
+td{padding:13px 16px;font-size:.86rem;border-bottom:1px solid var(--border);}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(0,212,255,.03);}
+/* BADGES */
+.badge{padding:4px 11px;border-radius:50px;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;}
+.s-pending{background:rgba(245,158,11,.15);color:var(--warning);border:1px solid rgba(245,158,11,.3);}
+.s-assigned{background:rgba(124,58,237,.15);color:#a78bfa;border:1px solid rgba(124,58,237,.3);}
+.s-progress{background:rgba(0,212,255,.12);color:var(--accent);border:1px solid rgba(0,212,255,.3);}
+.s-resolved{background:rgba(16,185,129,.12);color:var(--accent3);border:1px solid rgba(16,185,129,.3);}
+.s-closed{background:rgba(100,116,139,.15);color:var(--muted);border:1px solid var(--border);}
+.s-rejected{background:rgba(239,68,68,.12);color:var(--danger);border:1px solid rgba(239,68,68,.3);}
+.p-critical{color:var(--danger);}  .p-urgent{color:var(--warning);}  .p-normal{color:var(--muted);}
+/* BUTTONS */
+.btn{padding:8px 16px;border-radius:8px;font-size:.82rem;font-weight:600;cursor:pointer;border:1px solid;font-family:'Sora',sans-serif;transition:all 0.2s;}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;box-shadow:0 4px 16px rgba(0,212,255,.2);}
+.btn-primary:hover{transform:translateY(-1px);}
+.btn-ghost{background:transparent;color:var(--text);border-color:var(--border);}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent);}
+.btn-sm{padding:5px 12px;font-size:.78rem;}
+.btn-danger{background:rgba(239,68,68,.1);color:var(--danger);border-color:rgba(239,68,68,.3);}
+.btn-success{background:rgba(16,185,129,.1);color:var(--accent3);border-color:rgba(16,185,129,.3);}
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);z-index:200;display:none;align-items:center;justify-content:center;padding:2rem;}
+.overlay.open{display:flex;}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:2rem;width:100%;max-height:88vh;overflow-y:auto;position:relative;}
+.modal-close{position:absolute;top:1.25rem;right:1.25rem;background:var(--surface2);border:1px solid var(--border);color:var(--text);width:32px;height:32px;border-radius:8px;font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.modal-sm{max-width:500px;}
+.modal-lg{max-width:760px;}
+/* FORM */
+.form-group{margin-bottom:1.25rem;}
+label{display:block;font-size:.78rem;font-weight:700;color:var(--muted);margin-bottom:7px;text-transform:uppercase;letter-spacing:.05em;}
+input,select,textarea{width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:10px 14px;border-radius:9px;font-family:'Sora',sans-serif;font-size:.92rem;outline:none;transition:border-color .2s;}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);}
+textarea{resize:vertical;min-height:90px;}
+/* TIMELINE */
+.timeline{border-left:2px solid var(--border);margin-left:.75rem;padding-left:1.5rem;}
+.tl-item{position:relative;margin-bottom:1.5rem;}
+.tl-item::before{content:'';position:absolute;left:-1.9rem;top:5px;width:12px;height:12px;border-radius:50%;background:var(--accent3);border:2px solid var(--surface);}
+.tl-item:last-child::before{background:var(--accent);box-shadow:0 0 8px var(--accent);}
+.tl-date{font-size:.73rem;color:var(--muted);font-family:'Space Mono',monospace;margin-bottom:2px;}
+/* DEPT TAB BANNER */
+.dept-banner{background:linear-gradient(135deg,var(--surface2),var(--surface));border:1px solid var(--border);border-radius:14px;padding:1.25rem 1.5rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:1rem;}
+.dept-icon{font-size:2.5rem;}
+/* TOAST */
+.toast-wrap{position:fixed;bottom:2rem;right:2rem;z-index:300;display:flex;flex-direction:column;gap:.75rem;}
+.toast{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 18px;display:flex;align-items:center;gap:10px;max-width:360px;box-shadow:0 8px 32px rgba(0,0,0,.4);font-size:.87rem;}
+.toast.s{border-left:3px solid var(--accent3);}
+.toast.e{border-left:3px solid var(--danger);}
+.toast.w{border-left:3px solid var(--warning);}
+/* LOADER */
+.loader{width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;margin:2rem auto;}
+.empty{text-align:center;padding:3rem 2rem;color:var(--muted);}
+.chip{display:inline-block;padding:2px 9px;border-radius:50px;font-size:.73rem;font-weight:600;background:var(--surface2);border:1px solid var(--border);color:var(--muted);}
+/* DEPT CARDS */
+.dept-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1rem;margin-bottom:2rem;}
+.dept-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.25rem;cursor:pointer;transition:all .2s;text-align:center;}
+.dept-card:hover{border-color:var(--accent);transform:translateY(-2px);}
+.dept-card.active{border-color:var(--accent);background:rgba(0,212,255,.05);}
+.dept-card .d-icon{font-size:2rem;margin-bottom:.5rem;}
+.dept-card .d-name{font-size:.85rem;font-weight:700;margin-bottom:4px;}
+.dept-card .d-count{font-size:1.3rem;font-weight:800;font-family:'Space Mono',monospace;color:var(--accent);}
+/* PAGINATION */
+.pagination{display:flex;gap:.5rem;padding:1rem 1.5rem;border-top:1px solid var(--border);justify-content:flex-end;flex-wrap:wrap;}
+.page-btn{padding:6px 12px;border-radius:7px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:.8rem;cursor:pointer;font-family:'Sora',sans-serif;}
+.page-btn.active{background:var(--accent);color:#0a0f1e;border-color:var(--accent);font-weight:700;}
+.page-btn:hover:not(.active){border-color:var(--accent);color:var(--accent);}
+/* SECTION VIEWS */
+.view{display:none;}
+.view.active{display:block;}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:900px){.sidebar{transform:translateX(-100%);}.main{margin-left:0;}}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">🏛️</div>
+    <div class="logo-text">Citizen Connect</div>
+  </div>
+  <div class="sidebar-admin">
+    <div class="admin-name" id="sbName">Loading...</div>
+    <div class="admin-role" id="sbRole"></div>
+    <div class="admin-dept" id="sbDept" style="display:none;"></div>
+  </div>
+  <div id="sidebarNav"></div>
+  <div class="sidebar-bottom">
+    <div class="nav-item" onclick="logout()" style="color:var(--danger);">
+      <span class="icon">🚪</span> Logout
+    </div>
+    <div class="nav-item" onclick="window.open('index.html','_blank')" style="margin-top:4px;">
+      <span class="icon">🌐</span> Citizen Portal
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:1rem;">
+      <button onclick="toggleSidebar()" style="background:none;border:none;color:var(--text);cursor:pointer;font-size:1.4rem;display:none;" id="menuBtn">☰</button>
+      <div class="topbar-title" id="topbarTitle">Dashboard</div>
+    </div>
+    <div class="topbar-right">
+      <div style="font-size:.8rem;color:var(--muted);" id="topbarRole"></div>
+      <div id="pendingAlert" style="display:none;background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.3);color:var(--danger);padding:5px 12px;border-radius:50px;font-size:.78rem;font-weight:700;"></div>
+    </div>
+  </div>
+
+  <!-- CONTENT VIEWS -->
+  <div class="content">
+
+    <!-- VIEW: OVERVIEW DASHBOARD -->
+    <div class="view active" id="view-overview">
+      <div id="deptBannerArea"></div>
+      <div class="stat-grid" id="overviewStats"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem;" id="overviewCharts">
+        <div class="table-wrap" style="padding:1.25rem;">
+          <div style="font-weight:700;font-size:.95rem;margin-bottom:1rem;">📊 By Department</div>
+          <div id="deptChart" style="font-size:.85rem;"></div>
+        </div>
+        <div class="table-wrap" style="padding:1.25rem;">
+          <div style="font-weight:700;font-size:.95rem;margin-bottom:1rem;">📅 7-Day Trend</div>
+          <div id="trendChart" style="font-size:.85rem;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW: COMPLAINTS LIST -->
+    <div class="view" id="view-complaints">
+      <div class="table-wrap">
+        <div class="table-header">
+          <h3 id="complaintListTitle">All Complaints</h3>
+          <div class="filters">
+            <input class="sm" type="text" id="searchInput" placeholder="Search ID / name / phone..." style="width:200px;" oninput="debounceLoad()">
+            <select class="sm" id="filterStatus" onchange="loadComplaints(1)"><option value="">All Statuses</option><option>Pending</option><option>Assigned</option><option>In Progress</option><option>Resolved</option><option>Closed</option><option>Rejected</option></select>
+            <select class="sm" id="filterPriority" onchange="loadComplaints(1)"><option value="">All Priorities</option><option>critical</option><option>urgent</option><option>normal</option></select>
+            <select class="sm" id="filterDistrict" onchange="loadComplaints(1)" style="max-width:180px;"><option value="">All Districts</option></select>
+            <button class="btn btn-ghost btn-sm" onclick="exportCSV()">⬇ CSV</button>
+          </div>
+        </div>
+        <div id="complaintsTable"><div class="loader"></div></div>
+        <div class="pagination" id="paginationArea"></div>
+      </div>
+    </div>
+
+    <!-- VIEW: MANAGE ADMINS (Superadmin only) -->
+    <div class="view" id="view-admins">
+      <div class="table-wrap">
+        <div class="table-header">
+          <h3>Manage Admins & Officers</h3>
+          <button class="btn btn-primary btn-sm" onclick="openAddAdminModal()">+ Add Admin / Officer</button>
+        </div>
+        <div id="adminsTable"><div class="loader"></div></div>
+      </div>
+    </div>
+
+    <!-- VIEW: DEPARTMENTS OVERVIEW (Superadmin / District Admin) -->
+    <div class="view" id="view-depts">
+      <div style="font-weight:800;font-size:1.2rem;margin-bottom:1.5rem;">Department Overview</div>
+      <div class="dept-grid" id="deptGrid"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODALS -->
+<!-- Complaint Detail Modal -->
+<div class="overlay" id="detailOverlay">
+  <div class="modal modal-lg"><button class="modal-close" onclick="closeModal('detailOverlay')">✕</button><div id="detailBody"></div></div>
+</div>
+
+<!-- Status Update Modal -->
+<div class="overlay" id="statusOverlay">
+  <div class="modal modal-sm">
+    <button class="modal-close" onclick="closeModal('statusOverlay')">✕</button>
+    <h3 style="margin-bottom:1.5rem;">Update Complaint Status</h3>
+    <input type="hidden" id="statusComplaintId">
+    <div class="form-group">
+      <label>New Status</label>
+      <select id="newStatus"><option>Pending</option><option>Assigned</option><option>In Progress</option><option>Resolved</option><option>Closed</option><option>Rejected</option></select>
+    </div>
+    <div class="form-group" id="officerAssignArea" style="display:none;">
+      <label>Assign To Officer</label>
+      <select id="assignOfficer"><option value="">-- Select Officer --</option></select>
+    </div>
+    <div class="form-group">
+      <label>Note / Resolution Details</label>
+      <textarea id="statusNote" placeholder="Add a note about this status update..."></textarea>
+    </div>
+    <div style="display:flex;gap:.75rem;margin-top:1.5rem;">
+      <button class="btn btn-primary" onclick="saveStatus()" style="flex:1;">Save Status</button>
+      <button class="btn btn-ghost" onclick="closeModal('statusOverlay')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Admin Modal -->
+<div class="overlay" id="addAdminOverlay">
+  <div class="modal modal-sm">
+    <button class="modal-close" onclick="closeModal('addAdminOverlay')">✕</button>
+    <h3 style="margin-bottom:1.5rem;" id="adminModalTitle">Add Admin / Officer</h3>
+    <div class="form-group"><label>Full Name</label><input type="text" id="aName" placeholder="e.g. Ravi Kumar"></div>
+    <div class="form-group"><label>Email</label><input type="email" id="aEmail" placeholder="officer@ap.gov.in"></div>
+    <div class="form-group"><label>Password</label><input type="password" id="aPwd" placeholder="Min 6 characters"></div>
+    <div class="form-group"><label>Employee ID</label><input type="text" id="aEmpId" placeholder="e.g. WO001"></div>
+    <div class="form-group"><label>Phone</label><input type="tel" id="aPhone" placeholder="9876543210"></div>
+    <div class="form-group">
+      <label>Role</label>
+      <select id="aRole" onchange="onRoleChange()">
+        <option value="department_officer">Department Officer</option>
+        <option value="district_admin">District Admin</option>
+        <option value="superadmin">Super Admin</option>
+      </select>
+    </div>
+    <div class="form-group" id="aDeptGroup">
+      <label>Department</label>
+      <select id="aDept">
+        <option value="">-- Select Department --</option>
+        <option value="water">💧 Water & Sanitation</option>
+        <option value="electricity">⚡ Electricity</option>
+        <option value="aadhaar">🪪 UIDAI / Meeseva</option>
+        <option value="ration">🛒 Civil Supplies</option>
+        <option value="roads">🛣️ Roads & Buildings</option>
+        <option value="sanitation">🗑️ Municipal / Sanitation</option>
+        <option value="revenue">🏠 Revenue & Registration</option>
+        <option value="welfare">👴 Social Welfare</option>
+        <option value="police">🚔 Police</option>
+        <option value="health">🏥 Health & Medical</option>
+        <option value="education">📚 Education</option>
+        <option value="sachivalayam">🏛️ Sachivalayam</option>
+        <option value="collector">📌 Collector's Office</option>
+      </select>
+    </div>
+    <div class="form-group" id="aDistGroup" style="display:none;">
+      <label>Districts (select multiple)</label>
+      <select id="aDistricts" multiple style="height:120px;" title="Hold Ctrl/Cmd to select multiple"></select>
+    </div>
+    <div id="addAdminErr" style="color:var(--danger);font-size:.82rem;margin-bottom:.75rem;display:none;"></div>
+    <button class="btn btn-primary" style="width:100%;" onclick="saveAdmin()">Create Admin / Officer</button>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+const API = 'http://localhost:5000/api';
+let authToken = localStorage.getItem('cc_token');
+let authAdmin = JSON.parse(localStorage.getItem('cc_admin') || 'null');
+let currentPage = 1;
+let allOfficers = [];
+let searchTimer = null;
+
+const DEPT_MAP = {
+  water:        {id:'water',        name:'Water & Sanitation Board',  icon:'💧', color:'#06b6d4'},
+  electricity:  {id:'electricity',  name:'APEPDCL / Electricity Dept.',icon:'⚡', color:'#f59e0b'},
+  aadhaar:      {id:'aadhaar',      name:'UIDAI / Meeseva Center',    icon:'🪪', color:'#8b5cf6'},
+  ration:       {id:'ration',       name:'Civil Supplies Dept.',      icon:'🛒', color:'#10b981'},
+  roads:        {id:'roads',        name:'Roads & Buildings Dept.',   icon:'🛣️', color:'#64748b'},
+  sanitation:   {id:'sanitation',   name:'Municipal Corporation',     icon:'🗑️', color:'#84cc16'},
+  revenue:      {id:'revenue',      name:'Revenue & Registration',    icon:'🏠', color:'#f97316'},
+  welfare:      {id:'welfare',      name:'Social Welfare Dept.',      icon:'👴', color:'#ec4899'},
+  police:       {id:'police',       name:'Police Department',         icon:'🚔', color:'#3b82f6'},
+  health:       {id:'health',       name:'Health & Medical Dept.',    icon:'🏥', color:'#ef4444'},
+  education:    {id:'education',    name:'Education Department',      icon:'📚', color:'#06b6d4'},
+  sachivalayam: {id:'sachivalayam', name:'AP Sachivalayam',           icon:'🏛️', color:'#7c3aed'},
+  collector:    {id:'collector',    name:"Collector's Office",        icon:'📌', color:'#6b7280'},
+};
+
+const AP_DISTRICTS = ['Alluri Sitarama Raju','Anakapalle','Ananthapuramu','Bapatla','Chittoor','Dr. B.R. Ambedkar Konaseema','East Godavari','Eluru','Guntur','Kakinada','Krishna','Kurnool','Nandyal','NTR (Vijayawada)','Palnadu','Parvathipuram Manyam','Prakasam','Sri Potti Sriramulu Nellore','Sri Sathya Sai','Srikakulam','Tirupati','Visakhapatnam','Vizianagaram','West Godavari','YSR Kadapa','Manyam (Paderu)'];
+
+// ============== INIT ==============
+window.addEventListener('load', () => {
+  if (!authToken || !authAdmin) { window.location.href = 'index.html'; return; }
+  initSidebar();
+  loadOverview();
+  populateDistrictFilter();
+  loadOfficers();
+});
+
+function initSidebar() {
+  document.getElementById('sbName').textContent = authAdmin.name;
+  document.getElementById('sbRole').textContent = roleLabel(authAdmin.role);
+  const deptEl = document.getElementById('sbDept');
+  if (authAdmin.department) {
+    const d = DEPT_MAP[authAdmin.department];
+    deptEl.textContent = (d?.icon||'') + ' ' + (d?.name||authAdmin.department);
+    deptEl.style.display = 'inline-block';
+  }
+  document.getElementById('topbarRole').textContent = roleLabel(authAdmin.role) + (authAdmin.department ? ' · ' + (DEPT_MAP[authAdmin.department]?.name||'') : '');
+
+  // Build sidebar nav based on role
+  const nav = document.getElementById('sidebarNav');
+  let items = `<div class="nav-section">Main</div>
+    <div class="nav-item active" onclick="showView('overview')" id="navOverview"><span class="icon">📊</span> Overview</div>
+    <div class="nav-item" onclick="showView('complaints')" id="navComplaints"><span class="icon">📋</span> Complaints <span class="nav-badge" id="pendingBadge">0</span></div>`;
+
+  if (authAdmin.role === 'superadmin' || authAdmin.role === 'district_admin') {
+    items += `<div class="nav-section">Management</div>
+      <div class="nav-item" onclick="showView('depts')" id="navDepts"><span class="icon">🏢</span> Departments</div>`;
+  }
+  if (authAdmin.role === 'superadmin') {
+    items += `<div class="nav-item" onclick="showView('admins')" id="navAdmins"><span class="icon">👥</span> Admin Users</div>`;
+  }
+  nav.innerHTML = items;
+}
+
+function roleLabel(r) {
+  return {superadmin:'Super Admin',district_admin:'District Admin',department_officer:'Dept. Officer'}[r] || r;
+}
+
+function showView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const navEl = document.getElementById('nav' + name.charAt(0).toUpperCase() + name.slice(1));
+  if (navEl) navEl.classList.add('active');
+
+  const titles = {overview:'Dashboard Overview',complaints:'Complaints',admins:'Manage Admins',depts:'Department Overview'};
+  document.getElementById('topbarTitle').textContent = titles[name] || name;
+
+  if (name === 'complaints') loadComplaints(1);
+  else if (name === 'admins') loadAdmins();
+  else if (name === 'depts') loadDepts();
+  else if (name === 'overview') loadOverview();
+}
+
+// ============== API HELPERS ==============
+async function apiFetch(url, opts = {}) {
+  const res = await fetch(API + url, {
+    ...opts,
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + authToken, ...(opts.headers || {}) }
+  });
+  const data = await res.json();
+  if (!data.success) throw new Error(data.message || 'API error');
+  return data;
+}
+
+// ============== OVERVIEW ==============
+async function loadOverview() {
+  try {
+    const data = await apiFetch('/complaints/admin/stats');
+    const s = data.stats;
+
+    // Show dept banner for officers
+    const bannerArea = document.getElementById('deptBannerArea');
+    if (authAdmin.role === 'department_officer' && authAdmin.department) {
+      const d = DEPT_MAP[authAdmin.department];
+      bannerArea.innerHTML = `<div class="dept-banner" style="border-color:${d?.color||'var(--accent)'}30;margin-bottom:1.5rem;">
+        <div class="dept-icon">${d?.icon||'🏢'}</div>
+        <div>
+          <div style="font-weight:800;font-size:1.1rem;">${d?.name||authAdmin.department}</div>
+          <div style="color:var(--muted);font-size:.85rem;margin-top:2px;">Department Dashboard — All complaints in your department are shown here</div>
+        </div>
+      </div>`;
+    } else {
+      bannerArea.innerHTML = '';
+    }
+
+    // Stats
+    const stats = [
+      {num:s.total, lbl:'Total', cls:'c0'},
+      {num:s.pending, lbl:'Pending', cls:'c1'},
+      {num:s.assigned, lbl:'Assigned', cls:'c5'},
+      {num:s.inProgress, lbl:'In Progress', cls:'c2'},
+      {num:s.resolved, lbl:'Resolved', cls:'c3'},
+      {num:s.critical, lbl:'Critical', cls:'c4'},
+    ];
+    document.getElementById('overviewStats').innerHTML = stats.map(s=>`
+      <div class="stat-card ${s.cls}">
+        <div class="stat-num">${s.num}</div>
+        <div class="stat-lbl">${s.lbl}</div>
+      </div>`).join('');
+
+    // Update pending badge
+    document.getElementById('pendingBadge').textContent = s.pending;
+    if(s.pending>0){
+      const alert=document.getElementById('pendingAlert');
+      alert.style.display='block';
+      alert.textContent=`⚠️ ${s.pending} pending`;
+    }
+
+    // By Dept chart (bar)
+    const deptChart = document.getElementById('deptChart');
+    if(s.byDept && s.byDept.length) {
+      const max = Math.max(...s.byDept.map(d=>d.count));
+      deptChart.innerHTML = s.byDept.slice(0,8).map(d=>`
+        <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:.75rem;">
+          <div style="width:22px;text-align:center;">${DEPT_MAP[d._id]?.icon||'📌'}</div>
+          <div style="flex:1;font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${DEPT_MAP[d._id]?.name||d._id}</div>
+          <div style="width:100px;height:6px;background:var(--surface2);border-radius:3px;overflow:hidden;">
+            <div style="height:100%;width:${Math.round(d.count/max*100)}%;background:var(--accent);border-radius:3px;"></div>
+          </div>
+          <div style="font-family:'Space Mono',monospace;font-size:.8rem;color:var(--accent);width:24px;text-align:right;">${d.count}</div>
+        </div>`).join('') || '<div style="color:var(--muted);">No data</div>';
+    } else {
+      deptChart.innerHTML = '<div style="color:var(--muted);text-align:center;padding:1rem;">No department data yet</div>';
+    }
+
+    // Trend chart
+    const trend = document.getElementById('trendChart');
+    if(s.trend && s.trend.length) {
+      const tmax = Math.max(...s.trend.map(t=>t.count), 1);
+      trend.innerHTML = `<div style="display:flex;align-items:flex-end;gap:6px;height:80px;margin-bottom:.5rem;">
+        ${s.trend.map(t=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;">
+          <div style="font-size:.62rem;color:var(--muted);">${t.count}</div>
+          <div style="width:100%;border-radius:4px 4px 0 0;background:var(--accent);opacity:.8;" title="${t._id}" style2="height:${Math.round(t.count/tmax*65)+8}px"></div>
+        </div>`).join('')}
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:.7rem;color:var(--muted);">${s.trend.length>1?`<span>${s.trend[0]._id.slice(5)}</span><span>${s.trend[s.trend.length-1]._id.slice(5)}</span>`:'<span>—</span>'}</div>`;
+      // Fix heights via JS
+      const bars = trend.querySelectorAll('[style2]');
+      bars.forEach((b,i)=>{b.style.height=(Math.round(s.trend[i].count/tmax*65)+8)+'px';});
+    } else {
+      trend.innerHTML = '<div style="color:var(--muted);text-align:center;padding:1rem;">No trend data yet</div>';
+    }
+  } catch(err) {
+    console.error(err);
+  }
+}
+
+// ============== COMPLAINTS ==============
+let currentComplaints = [];
+async function loadComplaints(page = 1) {
+  currentPage = page;
+  document.getElementById('complaintsTable').innerHTML = '<div class="loader"></div>';
+  try {
+    const search = document.getElementById('searchInput').value;
+    const status = document.getElementById('filterStatus').value;
+    const priority = document.getElementById('filterPriority').value;
+    const district = document.getElementById('filterDistrict').value;
+    let url = `/complaints?page=${page}&limit=15`;
+    if(search) url += `&search=${encodeURIComponent(search)}`;
+    if(status) url += `&status=${status}`;
+    if(priority) url += `&priority=${priority}`;
+    if(district) url += `&district=${encodeURIComponent(district)}`;
+
+    const data = await apiFetch(url);
+    currentComplaints = data.data;
+    renderTable(data.data);
+    renderPagination(data.total, data.pages, page);
+  } catch(err) {
+    document.getElementById('complaintsTable').innerHTML = `<div class="empty">Failed to load complaints: ${err.message}</div>`;
+  }
+}
+
+function renderTable(complaints) {
+  if(!complaints.length) {
+    document.getElementById('complaintsTable').innerHTML = '<div class="empty"><div style="font-size:2.5rem;margin-bottom:.75rem;">📭</div>No complaints found.</div>';
+    return;
+  }
+  document.getElementById('complaintsTable').innerHTML = `
+    <div style="overflow-x:auto;">
+    <table>
+      <thead><tr>
+        <th>Complaint ID</th><th>Citizen</th><th>Category</th>
+        <th>Department</th><th>District</th>
+        <th>Priority</th><th>Status</th><th>Filed</th><th>Action</th>
+      </tr></thead>
+      <tbody>${complaints.map(c=>`
+        <tr>
+          <td><span style="font-family:'Space Mono',monospace;font-size:.78rem;color:var(--accent);">${c.complaintId}</span></td>
+          <td><div style="font-weight:600;">${c.citizen.name}</div><div style="color:var(--muted);font-size:.78rem;">${c.citizen.phone}</div></td>
+          <td>${c.assignedDepartment?.icon||''} <span style="font-size:.82rem;">${getCatLabel(c.category)}</span></td>
+          <td style="font-size:.82rem;">${c.assignedDepartment?.name||'—'}</td>
+          <td style="font-size:.82rem;">${c.district}</td>
+          <td><span class="chip ${c.priority==='critical'?'p-critical':c.priority==='urgent'?'p-urgent':'p-normal'}" style="border-color:${c.priority==='critical'?'var(--danger)':c.priority==='urgent'?'var(--warning)':'var(--border)'};">${c.priority}</span></td>
+          <td><span class="badge ${scls(c.status)}">${c.status}</span></td>
+          <td style="font-size:.8rem;color:var(--muted);">${fmtDate(c.createdAt)}</td>
+          <td>
+            <div style="display:flex;gap:5px;">
+              <button class="btn btn-ghost btn-sm" onclick="openDetail('${c.complaintId}')">View</button>
+              ${c.status!=='Resolved'&&c.status!=='Closed'?`<button class="btn btn-success btn-sm" onclick="openStatus('${c.complaintId}','${c.status}')">Update</button>`:''}
+            </div>
+          </td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+    </div>`;
+}
+
+function renderPagination(total, pages, page) {
+  const el = document.getElementById('paginationArea');
+  if(pages <= 1){el.innerHTML='';return;}
+  let html = '';
+  for(let i=1;i<=pages;i++){
+    html += `<button class="page-btn ${i===page?'active':''}" onclick="loadComplaints(${i})">${i}</button>`;
+  }
+  el.innerHTML = `<span style="color:var(--muted);font-size:.8rem;margin-right:.75rem;">Showing page ${page} of ${pages} (${total} total)</span>${html}`;
+}
+
+// ============== COMPLAINT DETAIL ==============
+async function openDetail(id) {
+  document.getElementById('detailBody').innerHTML = '<div class="loader"></div>';
+  document.getElementById('detailOverlay').classList.add('open');
+  try {
+    const data = await apiFetch(`/complaints/${id}`);
+    const c = data.data;
+    const tl = c.timeline.map((t,i)=>`
+      <div class="tl-item ${i===c.timeline.length-1?'':''}" style="margin-bottom:1.2rem;">
+        <div class="tl-date">${fmtDate(t.date)}</div>
+        <div style="font-weight:600;">${t.action}</div>
+        ${t.note?`<div style="color:var(--muted);font-size:.85rem;margin-top:2px;">${t.note}</div>`:''}
+        ${t.updatedByName?`<div style="color:var(--muted);font-size:.75rem;margin-top:2px;">👤 ${t.updatedByName}</div>`:''}
+      </div>`).join('');
+
+    document.getElementById('detailBody').innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.5rem;padding-right:2rem;">
+        <div>
+          <div style="font-family:'Space Mono',monospace;font-size:.9rem;color:var(--accent);">${c.complaintId}</div>
+          <h2 style="margin-top:4px;">${c.citizen.name}</h2>
+          <div style="color:var(--muted);font-size:.85rem;margin-top:2px;">${c.citizen.phone} ${c.citizen.email?'· '+c.citizen.email:''}</div>
+        </div>
+        <div>
+          <div class="badge ${scls(c.status)}" style="font-size:.8rem;">${c.status}</div>
+          ${c.priority==='critical'?`<div style="margin-top:6px;"><span class="chip" style="color:var(--danger);border-color:var(--danger);">⚠️ CRITICAL</span></div>`:''}
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin-bottom:1.5rem;">
+        <div><div style="color:var(--muted);font-size:.72rem;font-weight:700;text-transform:uppercase;margin-bottom:3px;">Department</div><div>${c.assignedDepartment?.icon||''} ${c.assignedDepartment?.name||'—'}</div></div>
+        <div><div style="color:var(--muted);font-size:.72rem;font-weight:700;text-transform:uppercase;margin-bottom:3px;">District</div><div>${c.district}</div></div>
+        <div><div style="color:var(--muted);font-size:.72rem;font-weight:700;text-transform:uppercase;margin-bottom:3px;">Filed On</div><div>${fmtDate(c.createdAt)}</div></div>
+        <div><div style="color:var(--muted);font-size:.72rem;font-weight:700;text-transform:uppercase;margin-bottom:3px;">Location</div><div>${c.location}</div></div>
+        <div><div style="color:var(--muted);font-size:.72rem;font-weight:700;text-transform:uppercase;margin-bottom:3px;">Priority</div><div class="${c.priority==='critical'?'p-critical':c.priority==='urgent'?'p-urgent':''}" style="font-weight:600;">${c.priority}</div></div>
+        <div><div style="color:var(--muted);font-size:.72rem;font-weight:700;text-transform:uppercase;margin-bottom:3px;">Assigned To</div><div>${c.assignedToName||'Not assigned'}</div></div>
+      </div>
+      <div style="margin-bottom:1.5rem;">
+        <div style="color:var(--muted);font-size:.72rem;font-weight:700;text-transform:uppercase;margin-bottom:8px;">Issue Description</div>
+        <div style="background:var(--surface2);border-radius:8px;padding:1rem;font-size:.9rem;line-height:1.7;">${c.issueDescription}</div>
+      </div>
+      ${c.resolutionNote?`<div style="margin-bottom:1.5rem;background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.3);border-radius:8px;padding:1rem;"><div style="color:var(--accent3);font-size:.72rem;font-weight:700;margin-bottom:4px;">✅ RESOLUTION NOTE</div><div style="font-size:.9rem;">${c.resolutionNote}</div><div style="color:var(--muted);font-size:.75rem;margin-top:4px;">Resolved by ${c.resolvedByName||'officer'} on ${fmtDate(c.resolvedAt)}</div></div>`:''}
+      <div>
+        <div style="color:var(--muted);font-size:.72rem;font-weight:700;text-transform:uppercase;margin-bottom:12px;">Progress Timeline</div>
+        <div class="timeline">${tl}</div>
+      </div>
+      ${c.feedback?.rating?`<div style="margin-top:1.5rem;padding:1rem;background:var(--surface2);border-radius:8px;"><div style="color:var(--muted);font-size:.72rem;font-weight:700;margin-bottom:6px;">CITIZEN FEEDBACK</div><div>Rating: ${'⭐'.repeat(c.feedback.rating)}</div>${c.feedback.comment?`<div style="color:var(--muted);font-size:.87rem;margin-top:4px;">"${c.feedback.comment}"</div>`:''}</div>`:''}
+      <div style="margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid var(--border);display:flex;gap:.75rem;flex-wrap:wrap;">
+        ${c.status!=='Resolved'&&c.status!=='Closed'?`<button class="btn btn-primary btn-sm" onclick="closeModal('detailOverlay');openStatus('${c.complaintId}','${c.status}')">📌 Update Status</button>`:''}
+        <button class="btn btn-ghost btn-sm" onclick="downloadLetter('${c.complaintId}')">📄 Download Letter</button>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('detailOverlay')">Close</button>
+      </div>`;
+  } catch(err) {
+    document.getElementById('detailBody').innerHTML = `<div class="empty">Error loading complaint: ${err.message}</div>`;
+  }
+}
+
+// ============== STATUS UPDATE ==============
+async function openStatus(complaintId, currentStatus) {
+  document.getElementById('statusComplaintId').value = complaintId;
+  document.getElementById('newStatus').value = currentStatus;
+  document.getElementById('statusNote').value = '';
+  document.getElementById('statusOverlay').classList.add('open');
+
+  // Load officers for assignment dropdown — all logged-in users can assign
+  const officerAssignArea = document.getElementById('officerAssignArea');
+  const officerSel = document.getElementById('assignOfficer');
+  officerSel.innerHTML = '<option value="">-- No assignment --</option>';
+  allOfficers.filter(o=>o.role==='department_officer').forEach(o=>{
+    const opt = document.createElement('option');
+    opt.value = o._id;
+    opt.textContent = o.name + (o.department ? ' (' + (DEPT_MAP[o.department]?.name || o.department) + ')' : '');
+    officerSel.appendChild(opt);
+  });
+
+  const ns = document.getElementById('newStatus');
+  ns.onchange = () => {
+    officerAssignArea.style.display = ns.value === 'Assigned' ? 'block' : 'none';
+  };
+}
+
+async function saveStatus() {
+  const id = document.getElementById('statusComplaintId').value;
+  const status = document.getElementById('newStatus').value;
+  const note = document.getElementById('statusNote').value;
+  const assignToId = document.getElementById('assignOfficer').value;
+  try {
+    await apiFetch(`/complaints/${id}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status, note, assignToId: assignToId || undefined })
+    });
+    closeModal('statusOverlay');
+    toast('Status updated to: ' + status, 's');
+    loadComplaints(currentPage);
+    loadOverview();
+  } catch(err) {
+    toast('Error: ' + err.message, 'e');
+  }
+}
+
+// ============== ADMINS ==============
+async function loadAdmins() {
+  document.getElementById('adminsTable').innerHTML = '<div class="loader"></div>';
+  try {
+    const data = await apiFetch('/auth/admins');
+    const admins = data.admins;
+    document.getElementById('adminsTable').innerHTML = `
+      <div style="overflow-x:auto;"><table>
+        <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Department</th><th>Districts</th><th>Employee ID</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody>${admins.map(a=>`<tr>
+          <td><div style="font-weight:600;">${a.name}</div></td>
+          <td style="font-size:.82rem;color:var(--muted);">${a.email}</td>
+          <td><span class="chip">${roleLabel(a.role)}</span></td>
+          <td style="font-size:.82rem;">${a.department?(DEPT_MAP[a.department]?.icon||'')+' '+(DEPT_MAP[a.department]?.name||a.department):'All'}</td>
+          <td style="font-size:.78rem;color:var(--muted);">${a.districts?.length?a.districts.join(', '):'All'}</td>
+          <td style="font-family:'Space Mono',monospace;font-size:.8rem;">${a.employeeId||'—'}</td>
+          <td><span class="badge ${a.isActive?'s-resolved':'s-closed'}">${a.isActive?'Active':'Inactive'}</span></td>
+          <td>
+            <button class="btn btn-ghost btn-sm" onclick="toggleAdmin('${a._id}',${a.isActive})">${a.isActive?'Deactivate':'Activate'}</button>
+          </td>
+        </tr>`).join('')}</tbody>
+      </table></div>`;
+  } catch(err) {
+    document.getElementById('adminsTable').innerHTML = `<div class="empty">Error: ${err.message}</div>`;
+  }
+}
+
+async function toggleAdmin(id, isActive) {
+  try {
+    await apiFetch(`/auth/admins/${id}`, { method: 'PATCH', body: JSON.stringify({ isActive: !isActive }) });
+    toast(`Admin ${isActive ? 'deactivated' : 'activated'}.`, 's');
+    loadAdmins();
+  } catch(err) { toast('Error: ' + err.message, 'e'); }
+}
+
+function openAddAdminModal() {
+  document.getElementById('aName').value = '';
+  document.getElementById('aEmail').value = '';
+  document.getElementById('aPwd').value = '';
+  document.getElementById('aEmpId').value = '';
+  document.getElementById('aPhone').value = '';
+  document.getElementById('aRole').value = 'department_officer';
+  document.getElementById('aDept').value = '';
+  document.getElementById('addAdminErr').style.display = 'none';
+  onRoleChange();
+  populateAdminDistrictSelect();
+  document.getElementById('addAdminOverlay').classList.add('open');
+}
+
+function onRoleChange() {
+  const role = document.getElementById('aRole').value;
+  document.getElementById('aDeptGroup').style.display = role === 'department_officer' ? 'block' : 'none';
+  document.getElementById('aDistGroup').style.display = role === 'district_admin' ? 'block' : 'none';
+}
+
+function populateAdminDistrictSelect() {
+  const sel = document.getElementById('aDistricts');
+  sel.innerHTML = AP_DISTRICTS.map(d=>`<option value="${d}">${d}</option>`).join('');
+}
+
+async function saveAdmin() {
+  const errEl = document.getElementById('addAdminErr');
+  errEl.style.display = 'none';
+  const role = document.getElementById('aRole').value;
+  const distSel = document.getElementById('aDistricts');
+  const selectedDistricts = Array.from(distSel.selectedOptions).map(o => o.value);
+  const payload = {
+    name: document.getElementById('aName').value.trim(),
+    email: document.getElementById('aEmail').value.trim(),
+    password: document.getElementById('aPwd').value,
+    role,
+    department: role === 'department_officer' ? document.getElementById('aDept').value : null,
+    districts: role === 'district_admin' ? selectedDistricts : [],
+    employeeId: document.getElementById('aEmpId').value.trim(),
+    phone: document.getElementById('aPhone').value.trim(),
+  };
+  if(!payload.name||!payload.email||!payload.password){errEl.textContent='Name, email, and password are required.';errEl.style.display='block';return;}
+  try {
+    await fetch(API + '/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + authToken },
+      body: JSON.stringify(payload)
+    }).then(r=>r.json()).then(d=>{if(!d.success)throw new Error(d.message);});
+    closeModal('addAdminOverlay');
+    toast('Admin created successfully!', 's');
+    loadAdmins();
+  } catch(err) {
+    errEl.textContent = err.message;
+    errEl.style.display = 'block';
+  }
+}
+
+// ============== DEPARTMENTS OVERVIEW ==============
+async function loadDepts() {
+  const grid = document.getElementById('deptGrid');
+  grid.innerHTML = '<div class="loader"></div>';
+  try {
+    const data = await apiFetch('/complaints/admin/stats');
+    const deptCounts = {};
+    (data.stats.byDept || []).forEach(d => deptCounts[d._id] = d.count);
+    grid.innerHTML = Object.values(DEPT_MAP).map(d => `
+      <div class="dept-card" onclick="filterByDept('${d.id}')" style="border-color:${(deptCounts[d.id]||0)>0?d.color+'44':'var(--border)'};">
+        <div class="d-icon">${d.icon}</div>
+        <div class="d-count" style="color:${d.color};">${deptCounts[d.id]||0}</div>
+        <div class="d-name">${d.name}</div>
+        <div style="color:var(--muted);font-size:.72rem;margin-top:3px;">total complaints</div>
+      </div>`).join('');
+  } catch(err) {
+    grid.innerHTML = `<div class="empty">Error: ${err.message}</div>`;
+  }
+}
+
+function filterByDept(deptId) {
+  showView('complaints');
+  // Apply dept filter through URL query approach — set a temp override
+  // We'll use the search + re-render approach via custom URL param
+  document.getElementById('filterStatus').value = '';
+  loadComplaintsForDept(deptId);
+}
+
+async function loadComplaintsForDept(deptId) {
+  document.getElementById('complaintsTable').innerHTML = '<div class="loader"></div>';
+  const d = DEPT_MAP[deptId];
+  document.getElementById('complaintListTitle').textContent = (d?.icon||'') + ' ' + (d?.name||deptId) + ' Complaints';
+  try {
+    const data = await apiFetch(`/complaints?dept=${deptId}&limit=50`);
+    currentComplaints = data.data;
+    renderTable(data.data);
+    renderPagination(data.total, data.pages, 1);
+  } catch(err) {
+    document.getElementById('complaintsTable').innerHTML = `<div class="empty">Error: ${err.message}</div>`;
+  }
+}
+
+// ============== HELPERS ==============
+async function loadOfficers() {
+  try {
+    const data = await apiFetch('/auth/admins');
+    allOfficers = data.admins;
+  } catch(e) {}
+}
+
+function populateDistrictFilter() {
+  const sel = document.getElementById('filterDistrict');
+  AP_DISTRICTS.forEach(d => { const o=document.createElement('option');o.value=d;o.textContent=d;sel.appendChild(o); });
+}
+
+async function downloadLetter(id) {
+  window.open(`${API}/complaints/${id}/letter`, '_blank');
+}
+
+async function exportCSV() {
+  try {
+    const data = await apiFetch('/complaints?limit=1000');
+    const headers = ['Complaint ID','Name','Phone','District','Category','Department','Priority','Status','Filed'];
+    const rows = data.data.map(c => [c.complaintId, c.citizen.name, c.citizen.phone, c.district, c.category, c.assignedDepartment?.name||'', c.priority, c.status, fmtDate(c.createdAt)]);
+    const csv = [headers, ...rows].map(r => r.map(v => `"${(v||'').toString().replace(/"/g,'""')}"`).join(',')).join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'}));
+    a.download = 'complaints_export.csv';
+    a.click();
+    toast('CSV exported!', 's');
+  } catch(err) { toast('Export failed: ' + err.message, 'e'); }
+}
+
+function debounceLoad() {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => loadComplaints(1), 400);
+}
+
+function scls(s){ return {Pending:'s-pending',Assigned:'s-assigned','In Progress':'s-progress',Resolved:'s-resolved',Closed:'s-closed',Rejected:'s-rejected'}[s]||'s-pending'; }
+function fmtDate(d){ if(!d)return '—'; return new Date(d).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}); }
+function getCatLabel(c){ return {water:'Water',electricity:'Electricity',aadhaar:'Aadhaar',ration:'Ration',road:'Roads',sanitation:'Sanitation',property:'Property',pension:'Pension',police:'Police',health:'Health',education:'Education',sachivalayam:'Sachivalayam',other:'Other'}[c]||c; }
+function roleLabel(r){ return {superadmin:'Super Admin',district_admin:'District Admin',department_officer:'Dept. Officer'}[r]||r; }
+
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.overlay').forEach(o => o.addEventListener('click', function(e){ if(e.target===this) this.classList.remove('open'); }));
+
+function logout() {
+  localStorage.removeItem('cc_token');
+  localStorage.removeItem('cc_admin');
+  window.location.href = 'index.html';
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').style.transform = document.getElementById('sidebar').style.transform === 'translateX(0px)' ? 'translateX(-100%)' : 'translateX(0px)';
+}
+
+function toast(msg, type='s') {
+  const icons={s:'✅',e:'❌',w:'⚠️'};
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `<span>${icons[type]||'ℹ️'}</span><span>${msg}</span>`;
+  document.getElementById('toastWrap').appendChild(el);
+  setTimeout(()=>{ el.style.opacity='0'; el.style.transition='opacity .3s'; setTimeout(()=>el.remove(),300); }, 3500);
+}
+</script>
+</body>
+</html>
